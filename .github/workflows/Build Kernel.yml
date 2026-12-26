@@ -318,17 +318,20 @@ jobs:
           echo "Updating atime to achieve cache eviction..."
           find "${{ env.CCACHE_DIR }}" -type f -exec touch -t $(date -d "1 day ago" +%Y%m%d%H%M) {} + || true
 
+      
       - name: ⚡ Setup BakaSU
+        id: ksu_version
         if: inputs.ksu_type == 'BakaSU'
         run: |
           cd kernel_workspace/common
-          echo "🛠️ Setting up BakaSU (main)..."
+          echo "Setting up BakaSU v1.0.0..."
           curl -LSs "https://raw.githubusercontent.com/Baka-SU/BakaSU/v1.0.0/kernel/setup.sh" | bash -s v1.0.0
           cd KernelSU
           KSU_VERSION_COUNT=$(git rev-list --count HEAD)
           export KSUVER=$(expr $KSU_VERSION_COUNT + 30700)
-          echo "KSUVER=$KSUVER" >> $GITHUB_ENV
-          echo "✅ BakaSU $(git rev-parse --short HEAD) (ver $KSUVER)"
+          echo "KSUVER=$KSUVER" >> "$GITHUB_ENV"
+          echo "ksuver=$KSUVER" >> "$GITHUB_OUTPUT"
+          echo "BakaSU $(git rev-parse --short HEAD) (ver $KSUVER)"
 
       - name: ⚡ Setup SukiSU Ultra
         if: inputs.ksu_type == 'SukiSU Ultra'
